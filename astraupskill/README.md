@@ -1,0 +1,7 @@
+# Deleting a block and refreshing its read model
+
+This lesson follows an unblock operation in the Bluesky social-app source. The remote block record is deleted through an agent, while the blocked-accounts screen reads a separate cached query. Before this change, successful blocking invalidated that query but successful unblocking only reset profile feeds. The deleted account could therefore remain in cached blocked-list data until another refresh occurred.
+
+The correction adds one invalidation in the success callback of `useProfileUnblockMutation` in [profile.ts](../social-app/src/state/queries/profile.ts). It uses the existing query-key function from [my-blocked-accounts.ts](../social-app/src/state/queries/my-blocked-accounts.ts), preserving the same identity used by the reader. Original source and package metadata are preserved in [snapshots](snapshots).
+
+Study this as CRUD across two representations: a server record and a client read model. Start with the code map, compare the worked change, then predict the pending and rejected traces before reading the solutions. The portable [test](../social-app/tests/crud-upskill/profile-unblock.test.mjs) executes the extracted production hook and the real blocked-query key with explicit adapters. It does not mount React or execute TanStack's cache engine. Invalidation requests a refresh; it does not prove that a network refetch succeeded or that every visible list changed immediately.
